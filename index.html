@@ -39,6 +39,9 @@ button{font:inherit;cursor:pointer}
 .prev{margin-top:10px;font-weight:700;min-height:1.4em;color:var(--hd)}
 .it{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}
 .it small{color:var(--mu);display:block}
+.need{border-color:var(--er)!important;background:rgba(217,58,58,.07)}
+label.needl{color:var(--er);font-weight:700}
+#warn{background:rgba(217,58,58,.1);border:1.5px solid var(--er);color:var(--er);border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:600;font-size:.92rem}
 .miss{color:var(--er)!important;font-weight:600}
 .ok2{color:var(--ok)!important;font-weight:600}
 .x{background:none;border:0;color:var(--er);font-size:1.4rem;padding:0 8px}
@@ -76,11 +79,12 @@ video{width:100%;border-radius:12px;margin-top:10px}
 <div id="eanbox"><label for="ean">Código de barras ou QR</label><input id="ean" placeholder="Número ou conteúdo do QR"></div>
 <label for="marca">Marca</label><input id="marca" list="marcas" autocomplete="off"><datalist id="marcas"></datalist>
 <label for="vari">Variação (sabor, tipo)</label><input id="vari" placeholder="Ex.: Zero Açúcar, Integral">
-<label>Embalagem</label><div class="chips" id="embs"></div>
+<label id="lblemb">Embalagem</label><div class="chips" id="embs"></div>
 <label for="tam">Tamanho</label><input id="tam" list="tams" placeholder="Ex.: 350 ml, 2 L, 500 g" autocomplete="off">
 <datalist id="tams"><option value="200 ml"><option value="350 ml"><option value="600 ml"><option value="1 L"><option value="2 L"><option value="200 g"><option value="500 g"><option value="1 kg"><option value="5 kg"></datalist>
 <label class="chk"><input type="checkbox" id="prop">Marca própria do mercado</label>
 <div class="prev" id="prev"></div>
+<div id="warn" hidden></div>
 <button class="btn ok" id="add" type="button">Salvar e ler o próximo</button>
 <button class="btn s" id="cancel" type="button">← Voltar sem salvar</button>
 </section>
@@ -109,8 +113,25 @@ EMBS.forEach(n=>{const b=document.createElement("button");b.type="button";b.clas
 $("#loja").value=meta.loja||"";if(meta.cat)$("#cat").value=meta.cat;
 ["loja","cat"].forEach(i=>$("#"+i).addEventListener("change",persist));
 const nome=()=>[$("#marca").value.trim(),$("#vari").value.trim(),emb,$("#tam").value.trim()].filter(Boolean).join(" ");
-function prev(){$("#prev").textContent=nome()}
-["marca","vari","tam"].forEach(i=>$("#"+i).addEventListener("input",prev));
+let warned=false;
+function missing(){
+ const m=[];
+ if(!$("#marca").value.trim())m.push(["marca","#marca"]);
+ if(!$("#vari").value.trim())m.push(["variação","#vari"]);
+ if(!emb)m.push(["embalagem","#lblemb"]);
+ if(!$("#tam").value.trim())m.push(["tamanho","#tam"]);
+ if(!noCode&&!$("#ean").value.trim())m.push(["código","#ean"]);
+ if(!$("#loja").value.trim())m.push(["mercado","#loja"]);
+ return m;
+}
+function mark(){
+ ["#marca","#vari","#tam","#ean","#loja"].forEach(i=>$(i).classList.remove("need"));
+ $("#lblemb").classList.remove("needl");
+ missing().forEach(([n,i])=>{if(i==="#lblemb")$(i).classList.add("needl");else $(i).classList.add("need")});
+ const w=$("#warn");if(warned){warned=false;w.hidden=true;$("#add").textContent="Salvar e ler o próximo"}
+}
+function prev(){$("#prev").textContent=nome();mark()}
+["marca","vari","tam","ean","loja"].forEach(i=>$("#"+i).addEventListener("input",prev));
 function showHome(){$("#form").hidden=true;$("#home").hidden=false}
 function showForm(){$("#cat2").value=$("#cat").value;$("#home").hidden=true;$("#form").hidden=false;$("#eanbox").hidden=noCode;window.scrollTo(0,0)}
 function clearProduct(){
@@ -146,7 +167,10 @@ function edit(ix){
 
 $("#add").onclick=()=>{
  const marca=$("#marca").value.trim(),n=nome();
- if(!marca||(!$("#vari").value.trim()&&!$("#tam").value.trim()))return toast("Preencha a marca e a variação ou o tamanho");
+ if(!n)return toast("Preencha pelo menos a marca");
+ const ms=missing();
+ if(ms.length&&!warned){warned=true;$("#warn").textContent="Faltam: "+ms.map(x=>x[0]).join(", ")+". Toque de novo para salvar assim mesmo.";$("#warn").hidden=false;$("#add").textContent="Salvar mesmo assim";$("#warn").scrollIntoView({block:"center"});return}
+ warned=false;$("#warn").hidden=true;$("#add").textContent="Salvar e ler o próximo";
  const ean=noCode?"":$("#ean").value.trim();
  if(items.some((i,k)=>k!==editIx&&((ean&&i.ean===ean)||(i.nome===n&&i.loja===$("#loja").value.trim()))))return toast("Esse produto já está salvo");
  const obj={src:srcUsed&&ean?"Open Food Facts (conferido)":"",sg:noCode,cat:$("#cat").value,sub:"",marca,vari:$("#vari").value.trim(),emb,tam:$("#tam").value.trim(),nome:n,ean,loja:$("#loja").value.trim(),prop:$("#prop").checked};
