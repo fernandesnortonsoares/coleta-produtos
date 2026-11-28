@@ -51,7 +51,7 @@ video{width:100%;border-radius:12px;margin-top:10px}
 #msg{color:var(--er);margin:0 0 10px;font-weight:600}
 [hidden]{display:none!important}
 </style></head>
-<body><header><h1>Coleta de produtos <span id="ver" style="font-size:.8rem;font-weight:500;opacity:.9">v-1.0.1.1</span></h1><small>Cupom, uai</small></header><main>
+<body><header><h1>Coleta de produtos <span id="ver" style="font-size:.8rem;font-weight:500;opacity:.9">v-1.0.2.1</span></h1><small>Cupom, uai</small></header><main>
 <div id="msg"></div>
 
 <section class="card" id="home">
@@ -84,6 +84,7 @@ video{width:100%;border-radius:12px;margin-top:10px}
 <label id="lblemb">Embalagem</label><div class="chips" id="embs"></div>
 <label for="tam">Tamanho</label><input id="tam" list="tams" placeholder="Ex.: 350 ml, 2 L, 500 g" autocomplete="off">
 <datalist id="tams"><option value="200 ml"><option value="350 ml"><option value="600 ml"><option value="1 L"><option value="2 L"><option value="200 g"><option value="500 g"><option value="1 kg"><option value="5 kg"></datalist>
+<label for="preco">Preço (R$)</label><input id="preco" inputmode="decimal" placeholder="Ex.: 7,49">
 <label class="chk"><input type="checkbox" id="prop">Marca própria do mercado</label>
 <div class="prev" id="prev"></div>
 <div id="warn" hidden></div>
@@ -124,22 +125,23 @@ function missing(){
  if(!$("#vari").value.trim())m.push(["variação","#vari"]);
  if(!emb)m.push(["embalagem","#lblemb"]);
  if(!$("#tam").value.trim())m.push(["tamanho","#tam"]);
+ if(!$("#preco").value.trim())m.push(["preço","#preco"]);
  if(!noCode&&!$("#ean").value.trim())m.push(["código","#ean"]);
  if(!$("#loja").value.trim())m.push(["mercado","#loja"]);
  return m;
 }
 function mark(){
- ["#marca","#prod","#vari","#tam","#ean","#loja","#loja2"].forEach(i=>$(i).classList.remove("need"));
+ ["#marca","#prod","#vari","#tam","#preco","#ean","#loja","#loja2"].forEach(i=>$(i).classList.remove("need"));
  $("#lblemb").classList.remove("needl");
  missing().forEach(([n,i])=>{if(i==="#lblemb")$(i).classList.add("needl");else{$(i).classList.add("need");if(i==="#loja")$("#loja2").classList.add("need")}});
  const w=$("#warn");if(warned){warned=false;w.hidden=true;$("#add").textContent="Salvar e ler o próximo"}
 }
 function prev(){$("#prev").textContent=nome();mark()}
-["marca","prod","vari","tam","ean","loja"].forEach(i=>$("#"+i).addEventListener("input",prev));
+["marca","prod","vari","tam","ean","loja","preco"].forEach(i=>$("#"+i).addEventListener("input",prev));
 function showHome(){$("#form").hidden=true;$("#home").hidden=false}
 function showForm(){$("#cat2").value=$("#cat").value;$("#loja2").value=$("#loja").value;mark();$("#home").hidden=true;$("#form").hidden=false;$("#eanbox").hidden=noCode;window.scrollTo(0,0)}
 function clearProduct(){
- ["marca","prod","vari","tam","ean"].forEach(i=>$("#"+i).value="");
+ ["marca","prod","vari","tam","ean","preco"].forEach(i=>$("#"+i).value="");
  $("#prop").checked=false;noCode=false;emb="";
  [...$("#embs").children].forEach(x=>x.classList.remove("on"));
  srcUsed=false;editIx=null;$("#res").textContent="";prev();
@@ -151,8 +153,8 @@ function render(){
  items.map((it,ix)=>[it,ix]).reverse().filter(([it])=>!q||(it.nome+it.ean+it.cat+it.loja).toLowerCase().includes(q)).slice(0,100).forEach(([it,ix])=>{
   const d=document.createElement("div");d.className="it";
   const t=document.createElement("div");t.style.flex="1";t.textContent=it.nome||"(sem nome)";
-  const s=document.createElement("small");s.textContent=[it.cat,it.loja,it.prop?"marca própria":"",it.sg?"sem código":"",it.ean].filter(Boolean).join(" · ");t.appendChild(s);
-  const mi=[];if(!it.marca)mi.push("marca");if(!it.produto)mi.push("produto");if(!it.vari)mi.push("variação");if(!it.emb)mi.push("embalagem");if(!it.tam)mi.push("tamanho");if(!it.ean&&!it.sg)mi.push("código");
+  const s=document.createElement("small");s.textContent=[it.cat,it.loja,it.preco?"R$ "+it.preco:"",it.prop?"marca própria":"",it.sg?"sem código":"",it.ean].filter(Boolean).join(" · ");t.appendChild(s);
+  const mi=[];if(!it.marca)mi.push("marca");if(!it.produto)mi.push("produto");if(!it.vari)mi.push("variação");if(!it.emb)mi.push("embalagem");if(!it.tam)mi.push("tamanho");if(!it.preco)mi.push("preço");if(!it.ean&&!it.sg)mi.push("código");
   const m=document.createElement("small");if(mi.length){m.className="miss";m.textContent="Falta: "+mi.join(", ")+" (toque para completar)"}else{m.className="ok2";m.textContent="Completo"}t.appendChild(m);
   t.style.cursor="pointer";t.onclick=()=>edit(ix);
   const b=document.createElement("button");b.className="x";b.type="button";b.textContent="×";b.setAttribute("aria-label","Remover");
@@ -162,7 +164,7 @@ function render(){
 $("#q").addEventListener("input",render);
 function edit(ix){
  const it=items[ix];clearProduct();
- $("#marca").value=it.marca||"";$("#prod").value=it.produto||"";$("#vari").value=it.vari||"";$("#tam").value=it.tam||"";$("#ean").value=it.ean||"";
+ $("#marca").value=it.marca||"";$("#prod").value=it.produto||"";$("#vari").value=it.vari||"";$("#tam").value=it.tam||"";$("#preco").value=it.preco||"";$("#ean").value=it.ean||"";
  $("#prop").checked=!!it.prop;noCode=!!it.sg;emb=it.emb||"";
  [...$("#embs").children].forEach(x=>x.classList.toggle("on",x.textContent===emb));
  $("#cat").value=it.cat||$("#cat").value;if(it.loja)$("#loja").value=it.loja;
@@ -177,7 +179,7 @@ $("#add").onclick=()=>{
  warned=false;$("#warn").hidden=true;$("#add").textContent="Salvar e ler o próximo";
  const ean=noCode?"":$("#ean").value.trim();
  if(items.some((i,k)=>k!==editIx&&((ean&&i.ean===ean)||(i.nome===n&&i.loja===$("#loja").value.trim()))))return toast("Esse produto já está salvo");
- const obj={src:srcUsed&&ean?"Open Food Facts (conferido)":"",sg:noCode,cat:$("#cat").value,sub:"",marca,produto:$("#prod").value.trim(),vari:$("#vari").value.trim(),emb,tam:$("#tam").value.trim(),nome:n,ean,loja:$("#loja").value.trim(),prop:$("#prop").checked};
+ const obj={src:srcUsed&&ean?"Open Food Facts (conferido)":"",sg:noCode,cat:$("#cat").value,sub:"",marca,produto:$("#prod").value.trim(),vari:$("#vari").value.trim(),emb,tam:$("#tam").value.trim(),preco:$("#preco").value.trim(),nome:n,ean,loja:$("#loja").value.trim(),prop:$("#prop").checked};
  if(editIx!==null)items[editIx]=obj;else items.push(obj);
  persist();render();toast("Salvo");
  clearProduct();startScan();
@@ -186,8 +188,8 @@ $("#cancel").onclick=$("#back").onclick=()=>{$("#msg").textContent="";clearProdu
 
 function csv(){
  const e=v=>'"'+String(v).replace(/"/g,'""')+'"';
- const H=["Categoria","Subcategoria","Marca","Produto","Variação","Embalagem","Tamanho","Nome padrão","Código de barras (EAN)","Mercado","Marca própria","Sem código de barras","Fonte dos dados","Status"];
- return [H.map(e).join(";")].concat(items.map(i=>[i.cat,i.sub,i.marca,i.produto||"",i.vari,i.emb,i.tam,i.nome,i.ean,i.loja,i.prop?"Sim":"Não",i.sg?"Sim":"Não",i.src||"digitado","visto em loja"].map(e).join(";"))).join("\n");
+ const H=["Categoria","Subcategoria","Marca","Produto","Variação","Embalagem","Tamanho","Nome padrão","Código de barras (EAN)","Mercado","Preço (R$)","Marca própria","Sem código de barras","Fonte dos dados","Status"];
+ return [H.map(e).join(";")].concat(items.map(i=>[i.cat,i.sub,i.marca,i.produto||"",i.vari,i.emb,i.tam,i.nome,i.ean,i.loja,i.preco||"",i.prop?"Sim":"Não",i.sg?"Sim":"Não",i.src||"digitado","visto em loja"].map(e).join(";"))).join("\n");
 }
 $("#copy").onclick=async()=>{
  if(!items.length)return toast("Nada salvo ainda");
