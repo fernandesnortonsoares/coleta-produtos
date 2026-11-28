@@ -51,7 +51,7 @@ video{width:100%;border-radius:12px;margin-top:10px}
 #msg{color:var(--er);margin:0 0 10px;font-weight:600}
 [hidden]{display:none!important}
 </style></head>
-<body><header><h1>Coleta de produtos <span id="ver" style="font-size:.8rem;font-weight:500;opacity:.9">v-1.0.2.1</span></h1><small>Cupom, uai</small></header><main>
+<body><header><h1>Coleta de produtos <span id="ver" style="font-size:.8rem;font-weight:500;opacity:.9">v-1.0.3.3</span></h1><small>Cupom, uai</small></header><main>
 <div id="msg"></div>
 
 <section class="card" id="home">
@@ -103,13 +103,14 @@ video{width:100%;border-radius:12px;margin-top:10px}
 </main><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),K="coleta_produtos_v1";
-const CATS=["Refrigerantes","Águas","Sucos e chás","Isotônicos e energéticos","Cervejas","Vinhos e espumantes","Destilados","Arroz e feijão","Massas","Óleos, azeites e temperos","Café e achocolatados","Enlatados e molhos","Biscoitos","Chocolates e doces","Salgadinhos","Pães e matinais","Leite e derivados","Queijos e frios","Carnes e embutidos","Congelados","Hortifruti","Limpeza","Higiene pessoal","Pet","Bebê","Outros"];
+const CATS=["Refrigerantes","Águas","Sucos e chás","Isotônicos e energéticos","Cervejas","Vinhos e espumantes","Destilados","Mercearia","Massas","Óleos, azeites e temperos","Café e achocolatados","Enlatados e molhos","Biscoitos","Chocolates e doces","Salgadinhos","Pães e matinais","Leite e derivados","Queijos e frios","Carnes e embutidos","Congelados","Hortifruti","Limpeza","Higiene pessoal","Pet","Bebê","Outros"];
 const EMBS=["Lata","PET","Vidro","Garrafa","Caixa","Pacote","Sachê","Pote","Tetra Pak","Saco","Bandeja","Unidade"];
 let items=[],emb="",tm,srcUsed=false,noCode=false,editIx=null;
 try{items=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
 let meta={};try{meta=JSON.parse(localStorage.getItem(K+"m")||"{}")}catch(e){}
 function persist(){try{localStorage.setItem(K,JSON.stringify(items));localStorage.setItem(K+"m",JSON.stringify({loja:$("#loja").value,cat:$("#cat").value}))}catch(e){}}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>e.classList.remove("on"),2200)}
+CATS.sort((a,b)=>a==="Outros"?1:b==="Outros"?-1:a.localeCompare(b,"pt-BR"));
 CATS.forEach(c=>{["#cat","#cat2"].forEach(id=>{const o=document.createElement("option");o.textContent=c;$(id).appendChild(o)})});
 $("#loja2").addEventListener("input",()=>{$("#loja").value=$("#loja2").value;persist();prev()});
 $("#cat2").onchange=()=>{$("#cat").value=$("#cat2").value;persist()};
